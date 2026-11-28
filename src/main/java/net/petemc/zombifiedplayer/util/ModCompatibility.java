@@ -47,13 +47,21 @@ public class ModCompatibility {
         return ModList.get().isLoaded("contagion");
     }
 
+    /** Set when the installed Contagion does not have the classes this version uses (e.g. Contagion 1.5.x). */
+    private static boolean contagionIncompatible = false;
+
     public static boolean diedFromInfection(ServerPlayer serverPlayer) {
-        if (isContagionLoaded()) {
-            if (serverPlayer instanceof InfectedEntity infectedEntity) {
-                return infectedEntity.contagion_playerDiedFromInfection();
-            }
+        if (!isContagionLoaded() || contagionIncompatible) {
+            return false;
         }
-        return false;
+        try {
+            return serverPlayer instanceof InfectedEntity infectedEntity && infectedEntity.contagion_playerDiedFromInfection();
+        } catch (LinkageError e) {
+            // an old (1.5.x) or a second Contagion jar: only the detection of the death by infection is missing then
+            contagionIncompatible = true;
+            ZombifiedPlayer.LOGGER.warn("Contagion is installed, but not in a version this Zombified Player works with (needs Contagion 2.0 or newer). Death by infection is not detected. ({})", e.toString());
+            return false;
+        }
     }
 
     private static final ResourceLocation CONTAGION_INFECTION = new ResourceLocation("contagion", "infection");
