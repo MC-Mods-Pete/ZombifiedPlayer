@@ -1,6 +1,13 @@
 ZombifiedPlayer Changelog
 =========================
 
+2.0.1-Forge-mc1.19.2
+--------------------
+Changes
+ - Contagion: now works with Contagion 2.3.0 and newer. Contagion 1.5.x is no longer supported for the infection death, update Contagion too.
+Fixes
+ - The server no longer crashes when a player dies and a Contagion version that does not match is installed (e.g. an old Contagion jar next to the new one). A warning is logged and only the infection death is not detected.
+
 2.0.0-Forge-mc1.19.2
 --------------------
 New
