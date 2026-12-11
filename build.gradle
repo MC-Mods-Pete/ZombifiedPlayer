@@ -88,7 +88,8 @@ dependencies {
 	//other dependencies (dev environment only, see gradle.properties)
 	implementation "maven.modrinth:jade:${project.jade_version}"
 	implementation "maven.modrinth:contagion:${project.contagion_version}"
-	implementation "maven.modrinth:undead-nights:${project.undeadnights_version}"
+	// Undead Nights is not yet available for 26.4 (compiled against the 26.3 version, see gradle.properties)
+	compileOnly "maven.modrinth:undead-nights:${project.undeadnights_version}"
 
 	implementation "eu.pb4:trinkets:${project.trinkets_version}"
 	implementation "org.ladysnake.cardinal-components-api:cardinal-components-base:${cardinal_components_version}"
