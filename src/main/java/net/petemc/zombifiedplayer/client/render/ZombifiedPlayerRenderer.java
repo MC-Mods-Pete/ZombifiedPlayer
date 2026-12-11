@@ -107,7 +107,7 @@ public class ZombifiedPlayerRenderer
         state.leftArmPose = getArmPose(entity, HumanoidArm.LEFT);
         state.rightArmPose = getArmPose(entity, HumanoidArm.RIGHT);
         state.isAggressive = entity.isAggressive();
-        state.isConverting = entity.isUnderWaterConverting();
+        state.isConverting = entity.isUnderWaterConverting() || entity.isFreezingConverting();
 
         Skin skin = skinOf(entity);
         state.skinTexture = skin.texture();
