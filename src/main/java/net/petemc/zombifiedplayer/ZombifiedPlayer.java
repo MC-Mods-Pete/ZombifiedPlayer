@@ -49,10 +49,7 @@ public class ZombifiedPlayer {
         LOGGER.info("Initializing the {} Mod", MOD_NAME);
         ModCompatibility.init();
         // main thread, all mods are constructed
-        event.enqueueWork(() -> {
-            HardcoreRevivalUtil.registerEvents();
-            ModItems.registerDispenserBehavior();
-        });
+        event.enqueueWork(HardcoreRevivalUtil::registerEvents);
     }
 
     /** Same spawn rules as zombies: on the ground, in the dark (natural spawning, spawners). */

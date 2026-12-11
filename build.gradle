@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'idea'
 }
 
@@ -143,13 +143,15 @@ dependencies {
     // other mod dependencies
     runtimeOnly "maven.modrinth:jade:${jade_version}"
     implementation "maven.modrinth:contagion:${contagion_version}"
-    implementation "maven.modrinth:undead-nights:${undeadnights_version}"
+    // Undead Nights and Curios are not yet available for 26.4: compiled against the 26.3 versions (see gradle.properties)
+    compileOnly "maven.modrinth:undead-nights:${undeadnights_version}"
 
-    implementation "maven.modrinth:curios:${curios_version}"
+    compileOnly "maven.modrinth:curios:${curios_version}"
 
     // there is no Accessories for 26.x (AccessoriesUtil is commented out)
 
-    implementation "maven.modrinth:corpse:${corpse_version}"
+    // Corpse 1.1.22+26.4 does not start with NeoForge 26.4.0.16-beta (EntityType.Builder.setTrackingRange is gone): compile only for now
+    compileOnly "maven.modrinth:corpse:${corpse_version}"
     implementation "maven.modrinth:gravestone-mod:${gravestone_version}"
     compileOnly "maven.modrinth:hardcore-revival:${hardcore_revival_version}"
     compileOnly "maven.modrinth:balm:${balm_version}"
