@@ -193,6 +193,12 @@ public class ZombifiedPlayerEntity extends Zombie {
         return false;
     }
 
+    // Since 26.4 zombies in powder snow turn into a Frostbite: the conversion would lose the player's items
+    @Override
+    protected boolean convertsWhenFreezing() {
+        return false;
+    }
+
     @Override
     protected void randomizeReinforcementsChance() {
         Objects.requireNonNull(this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE)).setBaseValue(0.0);
