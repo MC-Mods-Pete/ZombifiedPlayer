@@ -479,6 +479,10 @@ public class ZombifiedPlayerEntity extends Zombie {
         this.loadInventory(valueInput.listOrEmpty("Inventory", ItemStackWithSlot.CODEC));
         this.loadListItems(valueInput.listOrEmpty("CuriosItems", ItemStackWithSlot.CODEC), this.curiosItems);
         this.loadListItems(valueInput.listOrEmpty("TrinketsItems", ItemStackWithSlot.CODEC), this.trinketsItems);
+        if (this.trinketsItems.isEmpty()) {
+            // Version 1.3.0 for Fabric 1.21.9 to 1.21.11 saved them under this name
+            this.loadListItems(valueInput.listOrEmpty("TrinketItems", ItemStackWithSlot.CODEC), this.trinketsItems);
+        }
         this.loadListItems(valueInput.listOrEmpty("AccessoriesItems", ItemStackWithSlot.CODEC), this.accessoriesItems);
         applyConfig();
         // /summon or spawners with NBT (no finalizeSpawn): without a saved health the entity still has the health
