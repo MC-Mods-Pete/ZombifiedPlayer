@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.123'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'idea'
 }
 
@@ -19,11 +19,11 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
-    // curse maven
+    // Modrinth maven (dev dependencies, versions as Modrinth version IDs in gradle.properties)
     maven {
-        url "https://cursemaven.com"
+        url "https://api.modrinth.com/maven"
         content {
-            includeGroup "curse.maven"
+            includeGroup "maven.modrinth"
         }
     }
 }
@@ -140,15 +140,17 @@ dependencies {
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
-    //other dependencies
-    implementation "curse.maven:contagion-1027702:${contagion_version}"
-    implementation "curse.maven:undeadnights-1166914:${undeadnights_version}"
+    // other mod dependencies
+    runtimeOnly "maven.modrinth:jade:${jade_version}"
+    implementation "maven.modrinth:contagion:${contagion_version}"
+    implementation "maven.modrinth:undead-nights:${undeadnights_version}"
 
-    //runtimeOnly "curse.maven:jade--324717:${jade_version}"
+    implementation "maven.modrinth:curios:${curios_version}"
 
-    //compileOnly "curse.maven:curios-309927:${curios_version}"
-    //runtimeOnly "curse.maven:sophisticated-backpacks-422301:${sophisticated_backpacks_version}"
-    //runtimeOnly "curse.maven:sophisticated-core-618298:${sophisticated_core_version}"
+    implementation "maven.modrinth:corpse:${corpse_version}"
+    implementation "maven.modrinth:gravestone-mod:${gravestone_version}"
+    compileOnly "maven.modrinth:hardcore-revival:${hardcore_revival_version}"
+    compileOnly "maven.modrinth:balm:${balm_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
