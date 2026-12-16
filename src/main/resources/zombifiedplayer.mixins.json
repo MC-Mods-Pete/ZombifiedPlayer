@@ -3,7 +3,10 @@
 	"package": "net.petemc.zombifiedplayer.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-
+		"ServerPlayerEntityMixin"
+	],
+	"client": [
+		"client.OptionsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

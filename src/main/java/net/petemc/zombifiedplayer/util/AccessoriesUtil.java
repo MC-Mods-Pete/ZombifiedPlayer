@@ -1,13 +1,13 @@
 package net.petemc.zombifiedplayer.util;
-
+/*
 import io.wispforest.accessories.api.AccessoriesCapability;
 import io.wispforest.accessories.api.slot.SlotEntryReference;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.StackWithSlot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.storage.ReadView;
-import net.minecraft.storage.WriteView;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.petemc.zombifiedplayer.ZombifiedPlayer;
 
 import java.util.ArrayList;
@@ -64,32 +64,32 @@ public class AccessoriesUtil {
         return foundItem.get();
     }
 
-    public static void saveAccessoriesItems(WriteView.ListAppender<StackWithSlot> list, List<ItemStack> accessoriesItems) {
-        for (int i = 0; i < accessoriesItems.size(); ++i) {
-            ItemStack itemstack = accessoriesItems.get(i);
-            if (!itemstack.isEmpty()) {
-                list.add(new StackWithSlot(i, itemstack));
+    public static NbtList writeAccessoriesItemsToNbt(Entity entity, List<ItemStack> accessoryItems, NbtList nbtList) {
+        for (int i = 0; i < accessoryItems.size(); i++) {
+            ItemStack itemStack = accessoryItems.get(i);
+            if (!itemStack.isEmpty()) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte) i);
+                nbtList.add(itemStack.encode(entity.getRegistryManager(), nbtCompound));
             }
         }
+
+        return nbtList;
     }
 
-    public static void loadAccessoriesItems(ReadView.TypedListReadView<StackWithSlot> list, List<ItemStack> accessoriesItems) {
-        accessoriesItems.clear();
+    public static List<ItemStack> readAccessoriesItemsFromNbt(Entity entity, NbtList nbtList)  {
+        List<ItemStack> accessoryItems = new ArrayList<>();
 
-        for (StackWithSlot itemStackWithSlot : list) {
-            if (itemStackWithSlot.isValidSlot(accessoriesItems.size())) {
-                setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack(), accessoriesItems);
-                if (itemStackWithSlot.slot() < accessoriesItems.size()) {
-                    accessoriesItems.set(itemStackWithSlot.slot(), itemStackWithSlot.stack());
-                }
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            ItemStack itemStack = ItemStack.fromNbt(entity.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY);
+            if (!itemStack.isEmpty()) {
+                accessoryItems.add(itemStack);
             }
         }
-    }
 
-    public static void setItem(int index, ItemStack itemStack, List<ItemStack> accessoriesItems) {
-        if (index < accessoriesItems.size()) {
-            accessoriesItems.set(index, itemStack);
-        }
+        return accessoryItems;
     }
 }
 
+ */
