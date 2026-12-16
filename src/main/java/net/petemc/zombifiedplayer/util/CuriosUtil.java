@@ -1,53 +1,71 @@
 package net.petemc.zombifiedplayer.util;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.ItemStackWithSlot;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.fml.ModList;
-//import top.theillusivec4.curios.api.CuriosApi;
-//import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
+import net.petemc.zombifiedplayer.ZombifiedPlayer;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class CuriosUtil {
 
+    /** Set when the installed Curios has an incompatible API (e.g. a Curios for another Minecraft version). */
+    private static volatile boolean incompatible = false;
+
     public static boolean isCuriosLoaded() {
-        return ModList.get().isLoaded("curios");
+        return !incompatible && ModList.get().isLoaded("curios");
     }
 
-    public static List<ItemStack> getCuriosItemsAndClear(Player player) {
-        List<ItemStack> curiosItems = new ArrayList<>();
-        
-        if (!isCuriosLoaded()) {
-            return curiosItems;
+    /** Incompatible Curios API: logged once, after that Curios handles its items alone (no crash on death). */
+    public static void disable(LinkageError error) {
+        if (!incompatible) {
+            incompatible = true;
+            ZombifiedPlayer.LOGGER.error("The installed Curios API is not compatible ({}), Curios compatibility is turned off", error.toString());
         }
-        /*
+    }
+
+    public static boolean checkForItemInCurios(Player player, String itemId) {
+        return BuiltInRegistries.ITEM.getOptional(Identifier.parse(itemId))
+                .map(item -> checkForItemInCurios(player, item.getDefaultInstance()))
+                .orElse(false);
+    }
+
+    public static boolean checkForItemInCurios(Player player, ItemStack itemToCheck) {
+        AtomicBoolean foundItem = new AtomicBoolean(false);
+
+        if (!isCuriosLoaded()) {
+            return foundItem.get();
+        }
+
         try {
             CuriosApi.getCuriosInventory(player).ifPresent(curiosInventory -> {
                 for (String identifier : curiosInventory.getCurios().keySet()) {
                     ICurioStacksHandler stacksHandler = curiosInventory.getCurios().get(identifier);
                     for (int i = 0; i < stacksHandler.getSlots(); i++) {
                         ItemStack stack = stacksHandler.getStacks().getStackInSlot(i);
-                        if (!stack.isEmpty()) {
-                            curiosItems.add(stack.copy());
-                            stacksHandler.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+                        if (!stack.isEmpty() && stack.getItem() == itemToCheck.getItem()) {
+                            ZombifiedPlayer.LOGGER.info("Found " + itemToCheck + " in curios!");
+                            foundItem.set(true);
+                            return;
                         }
                     }
                 }
             });
         } catch (Exception e) {
+        } catch (LinkageError e) {
+            disable(e);
         }
 
-         */
-        
-        return curiosItems;
+        return foundItem.get();
     }
 
     public static void saveCuriosItems(ValueOutput.TypedOutputList<ItemStackWithSlot> list, List<ItemStack> curiosItems) {
@@ -63,57 +81,7 @@ public class CuriosUtil {
         curiosItems.clear();
 
         for (ItemStackWithSlot itemStackWithSlot : list) {
-            if (itemStackWithSlot.isValidInContainer(curiosItems.size())) {
-                setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack(), curiosItems);
-                if (itemStackWithSlot.slot() < curiosItems.size()) {
-                    curiosItems.set(itemStackWithSlot.slot(), itemStackWithSlot.stack());
-                }
-            }
+            curiosItems.add(itemStackWithSlot.stack());
         }
     }
-
-    public static void setItem(int index, ItemStack itemStack, List<ItemStack> curiosItems) {
-        if (index < curiosItems.size()) {
-            curiosItems.set(index, itemStack);
-        }
-/*
-        EquipmentSlot equipmentslot = (EquipmentSlot)EQUIPMENT_SLOT_MAPPING.get(index);
-        if (equipmentslot != null) {
-            this.equipment.set(equipmentslot, itemStack);
-        }
-
- */
-    }
-/*
-    public static ListTag curiosItemsToNbt(Entity entity, List<ItemStack> curiosItems, ListTag nbtList) {
-        int i;
-        CompoundTag nbtCompound;
-        
-        for (i = 0; i < curiosItems.size(); ++i) {
-            if (!curiosItems.get(i).isEmpty()) {
-                nbtCompound = new CompoundTag();
-                nbtCompound.putByte("Slot", (byte) i);
-                //nbtList.add(curiosItems.get(i).save(entity.registryAccess(), nbtCompound));
-            }
-        }
-        
-        return nbtList;
-    }
-
-    public static List<ItemStack> curiosItemsFromNbt(Entity entity, ListTag nbtList) {
-        List<ItemStack> curiosItems = new ArrayList<>();
-        
-        for (int i = 0; i < nbtList.size(); ++i) {
-            /*CompoundTag nbtCompound = nbtList.getCompound(i);
-            ItemStack stack = ItemStack.parse(entity.registryAccess(), nbtCompound).orElse(ItemStack.EMPTY);
-            if (!stack.isEmpty()) {
-                curiosItems.add(stack);
-            }
-
-
-        }
-        return curiosItems;
-    }
-
- */
 }
